@@ -16,11 +16,11 @@ differential or a signature, never an exploitation payload. Write-probes are opt
   privileged function any logged-in user can reach), using **your own** A/B accounts, read-only.
 - **Business logic** — client-trusted price, non-positive quantity, and **mass assignment** at
   checkout and account forms (opt-in; inert markers only).
-- **Known exposures & CVEs** — a built-in pack of ~50 Nuclei-format templates (exposed panels,
+- **Known exposures & CVEs** — a built-in pack of **52** Nuclei-format templates (exposed panels,
   config/source-control leaks, cloud & infra services, GraphQL introspection, version signatures),
-  plus **import your own corpus** — ~41% of the public Nuclei HTTP templates run as-is through a
-  strict detection-grade gate. Matches are confirmation-wrapped against a control path to drop
-  catch-all false positives.
+  plus **import your own corpus** — **~41% of the ~11,900 public Nuclei HTTP templates** run as-is
+  through a strict detection-grade gate. Matches are confirmation-wrapped against a control path to
+  drop catch-all false positives.
 - **Surface discovery** — a crawl that runs **authenticated** when you supply a login, parameter
   mining for accepted-but-unlinked inputs, OpenAPI/Swagger and GraphQL schema ingestion, and an
   optional headless render for SPAs.
@@ -30,6 +30,19 @@ differential or a signature, never an exploitation payload. Write-probes are opt
 Findings are fused and chained into an **attack graph** — concrete paths from a weakness to an
 impact (including privilege escalation) — and scored with context-aware severity and root-cause
 grouping.
+
+## Measured
+
+On a lab with known ground truth (`.github/workflows/compare.yml`), scored every run in CI:
+
+- **0 false positives** on the hardened profile — nothing above informational on a clean target.
+  In the same run ZAP reported SQL injection ×2 and Nuclei a critical CVE, both false positives.
+- **~12 s** end-to-end (two accounts, crawl, templates and all active classes) vs ZAP ≈78 s and
+  Nuclei ≈16 min (full public template set).
+- Of the scored classes in the lab, Iridia found **all of them** where ZAP and Nuclei each found
+  about a third. The lab was built around the classes Iridia detects, so read this as "the checks
+  work end-to-end," not as a general recall figure — the external-app harness (Juice Shop, VAmPI,
+  DVWA, crAPI) is where unseen-target recall is measured.
 
 ## GitHub Actions
 
@@ -44,7 +57,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: iridia
-        uses: branbitterblood/iridia-action@v0.8.0
+        uses: branbitterblood/iridia-action@v0.9.0
         with:
           target: https://staging.example.com
           baseline: .iridia/baseline.json      # optional — omit on the first run
@@ -68,7 +81,7 @@ Markdown, scan.json) are uploaded as the `iridia` artifact.
 
 ```yaml
 include:
-  - remote: https://raw.githubusercontent.com/branbitterblood/iridia-action/v0.8.0/iridia.gitlab-ci.yml
+  - remote: https://raw.githubusercontent.com/branbitterblood/iridia-action/v0.9.0/iridia.gitlab-ci.yml
 
 iridia:
   extends: .iridia
